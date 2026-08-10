@@ -1,100 +1,153 @@
-import Image from "next/image";
+import Link from "next/link";
+import {
+  BarChart3,
+  BrainCircuit,
+  ClipboardCheck,
+  FileText,
+  Gauge,
+  ShieldCheck,
+  Timer,
+} from "lucide-react";
 
-export default function Home() {
+import { SiteNav } from "@/components/site-nav";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { getOptionalProfile } from "@/lib/auth";
+
+const FEATURES = [
+  {
+    icon: ClipboardCheck,
+    title: "Mock Exams",
+    description:
+      "Timed, full-length simulations across every CESWE sub-domain, driven by a background web-worker clock that keeps counting accurately even when the tab is throttled.",
+  },
+  {
+    icon: BrainCircuit,
+    title: "AI Essay Scoring",
+    description:
+      "Case analyses are rated against a 5-point executive rubric — Problem Analysis, Strategic Options, Recommendation, Ethics and Implementation — with per-criterion evidence.",
+  },
+  {
+    icon: BarChart3,
+    title: "Psychometric Weak-spot Analytics",
+    description:
+      "Cognitive efficiency, decision-making profile and per-domain mastery are computed from your own answer telemetry — speed, accuracy and revision behaviour.",
+  },
+];
+
+const CAPABILITIES = [
+  { icon: Timer, label: "Web-worker exam timer with auto-submit on expiry" },
+  { icon: FileText, label: "Per-option rationales: why the key is correct and every distractor is not" },
+  { icon: Gauge, label: "Customisable pass benchmark, defaulted to 80%" },
+  { icon: ShieldCheck, label: "Role-based access with a dedicated administrator console" },
+];
+
+export default async function LandingPage() {
+  const profile = await getOptionalProfile();
+
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="https://nextjs.org/icons/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+    <div className="min-h-screen">
+      <SiteNav profile={profile} />
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="https://nextjs.org/icons/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
+      <main className="mx-auto max-w-7xl px-4 pb-24 sm:px-6">
+        <section className="grid items-center gap-10 py-16 lg:grid-cols-[1.15fr_0.85fr] lg:py-24">
+          <div className="animate-fade-in space-y-6">
+            <Badge tone="accent">Career Executive Service Written Examination</Badge>
+            <h1 className="text-4xl font-semibold leading-tight tracking-tight text-ink sm:text-5xl lg:text-6xl">
+              Prepare for the CESWE with diagnostics, not guesswork.
+            </h1>
+            <p className="max-w-2xl text-lg text-subtle">
+              CESWE Mastery is an AI reviewer built for civil service executives. Sit timed subtests,
+              read the full legal and theoretical justification behind every option, submit case
+              analyses for rubric-based AI evaluation, and receive a psychometric readiness report that
+              names the exact modules to revise.
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button asChild size="lg">
+                <Link href={profile ? "/dashboard" : "/login"}>
+                  {profile ? "Go to dashboard" : "Create your account"}
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="lg">
+                <Link href="#capabilities">See how it works</Link>
+              </Button>
+            </div>
+            <p className="text-xs uppercase tracking-[0.2em] text-subtle">
+              Leandro C. Lucero — Developer-Curator
+            </p>
+          </div>
+
+          <Card className="animate-fade-in">
+            <CardHeader>
+              <CardTitle>What the diagnostic engine measures</CardTitle>
+              <CardDescription>
+                Every metric below is derived from your own attempt data. Nothing is pre-filled.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4 text-sm">
+              {[
+                ["Overall rating", "PASSED / FAILED against your benchmark percentage"],
+                ["Sub-domain breakdown", "Percentage mastery per CESWE sub-domain"],
+                ["Cognitive efficiency", "Speed-versus-accuracy index for each section"],
+                ["Decision-making profile", "Risk tolerance, ethical alignment, strategic prioritisation"],
+                ["Study plan", "Targeted, citation-level revision instructions"],
+              ].map(([label, value]) => (
+                <div key={label} className="flex items-start justify-between gap-4 border-b border-line/40 pb-3 last:border-0 last:pb-0">
+                  <span className="font-medium text-ink">{label}</span>
+                  <span className="max-w-[60%] text-right text-subtle">{value}</span>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </section>
+
+        <section className="grid gap-6 md:grid-cols-3">
+          {FEATURES.map((feature) => {
+            const Icon = feature.icon;
+            return (
+              <Card key={feature.title}>
+                <CardHeader>
+                  <span className="accent-surface mb-2 flex h-10 w-10 items-center justify-center rounded-xl">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <CardTitle>{feature.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-subtle">{feature.description}</p>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </section>
+
+        <section id="capabilities" className="mt-16">
+          <Card>
+            <CardHeader>
+              <CardTitle>Examination mechanics</CardTitle>
+              <CardDescription>
+                The engine enforces the same response constraints across every test module:
+                Management Concepts, General Awareness, Data Interpretation, Error Recognition and
+                Logical Reasoning.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-4 sm:grid-cols-2">
+              {CAPABILITIES.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div key={item.label} className="flex items-start gap-3 rounded-xl border border-line/50 bg-surface/40 p-4">
+                    <Icon className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
+                    <span className="text-sm text-subtle">{item.label}</span>
+                  </div>
+                );
+              })}
+            </CardContent>
+          </Card>
+        </section>
       </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+
+      <footer className="border-t border-line/50 py-8 text-center text-xs text-subtle">
+        CESWE Mastery · Leandro C. Lucero, Developer-Curator
       </footer>
     </div>
   );

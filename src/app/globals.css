@@ -3,25 +3,73 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --surface: 26 28 33;
+  --surface-elevated: 34 37 44;
+  --border: 63 67 78;
+  --foreground: 244 244 245;
+  --muted-foreground: 163 166 175;
+  --accent: 245 181 68;
+  --accent-foreground: 28 22 6;
+  --ring: 245 181 68;
+  --page-gradient: linear-gradient(135deg, #14161a 0%, #23262d 45%, #4a3413 100%);
+  --accent-gradient: linear-gradient(135deg, #f5b544 0%, #d98324 100%);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  min-height: 100%;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  color: rgb(var(--foreground));
+  background-color: rgb(var(--surface));
+  background-image: var(--page-gradient);
+  background-attachment: fixed;
+  transition: background-image 600ms ease, color 300ms ease;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+@layer components {
+  .glass-card {
+    @apply rounded-2xl border border-line/60 bg-elevated/60 backdrop-blur-xl shadow-[0_10px_40px_-20px_rgba(0,0,0,0.9)];
   }
+
+  .accent-surface {
+    background-image: var(--accent-gradient);
+    color: rgb(var(--accent-foreground));
+  }
+
+  .prose-editor .ProseMirror {
+    @apply min-h-[320px] outline-none text-ink leading-relaxed;
+  }
+
+  .prose-editor .ProseMirror p {
+    @apply mb-3;
+  }
+
+  .prose-editor .ProseMirror h2 {
+    @apply text-xl font-semibold mb-2 mt-4;
+  }
+
+  .prose-editor .ProseMirror ul {
+    @apply list-disc pl-6 mb-3;
+  }
+
+  .prose-editor .ProseMirror ol {
+    @apply list-decimal pl-6 mb-3;
+  }
+
+  .prose-editor .ProseMirror p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    @apply text-subtle float-left h-0 pointer-events-none;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgb(var(--border));
+  border-radius: 9999px;
 }

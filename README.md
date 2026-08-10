@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CESWE Mastery
 
-## Getting Started
+AI reviewer and diagnostic application for the Career Executive Service Written Examination (CESWE).
 
-First, run the development server:
+Developer-Curator: **Leandro C. Lucero**
+
+## Stack
+
+- Next.js 14 (App Router), TypeScript, Tailwind CSS
+- Supabase (authentication, Postgres, row level security)
+- Vercel AI SDK (`ai` + `@ai-sdk/openai`) for essay and case-analysis grading
+- TipTap rich text editor, Recharts, Framer Motion, Lucide, Zustand, `@react-pdf/renderer`
+
+## What is implemented
+
+- Five global gradient themes with navbar switcher and persisted selection
+- Google OAuth and email/password sign-in, with role-based routing (`leandroclucero@gmail.com` is provisioned as admin by the database trigger)
+- Practice and mock exam engine with a Web Worker exam timer and per-option rationales
+- Psychometric report: pass/fail against a configurable benchmark, sub-domain chart, cognitive efficiency, decision-making profile, targeted study plan, printable PDF
+- Essay and case-analysis studio graded against the weighted five-criterion rubric
+- Admin console: user time allocation, question CRUD, CSV/JSON bulk upload, analytics, AI rubric tuner, essay prompts, system logs
+
+The question bank ships empty on purpose. All items, rationales and legal citations must be supplied by the
+administrator through the question manager or bulk upload; the application never generates examination content.
+
+## Setup
 
 ```bash
+nvm use            # Node 22 (see .nvmrc)
+npm install
+cp .env.example .env.local   # fill in the values below
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Required environment variables:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only service role key |
+| `OPENAI_API_KEY` | Server-only key used for AI essay grading |
+| `NEXT_PUBLIC_SITE_URL` | Base URL used for OAuth redirects |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Without Supabase variables the app renders a configuration notice instead of any placeholder content.
+Without `OPENAI_API_KEY` the essay grading endpoint returns an explicit 503 rather than a fabricated score.
 
-## Learn More
+## Database
 
-To learn more about Next.js, take a look at the following resources:
+Apply the migrations in `supabase/migrations` in order, via the Supabase SQL editor or the Supabase CLI:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. `0001_init.sql` — tables, RLS policies, admin helper, new-user trigger, rubric defaults
+2. `0002_domains.sql` — CESWE sub-domain taxonomy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+In the Supabase dashboard, enable the Google provider and add `<site-url>/auth/callback` as a redirect URL.
 
-## Deploy on Vercel
+## Bulk question upload format
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+CSV header:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+domainCode,stem,difficulty,legalCitations,tags,referenceModule,correctRationale,correctLabel,optionA,rationaleA,optionB,rationaleB,optionC,rationaleC,optionD,rationaleD
+```
+
+`legalCitations` and `tags` are semicolon separated. JSON uploads take an array of objects with the same
+field names plus an `options` array of `{ label, content, isCorrect, rationale }`.
+
+## Checks
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+```
